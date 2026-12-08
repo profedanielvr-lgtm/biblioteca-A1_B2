@@ -3,7 +3,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 let store,session=null,players=[],generation=0,lang='es',apiToken='',teacherToken='',apiBase='';
 try{apiBase=root.BIBLIO_CONFIG?.apiBase||localStorage.getItem('la-biblioteca-api')||'';}catch(_){}
 const tr=(es,nl)=>lang==='nl'?nl:es,t=o=>o?.[lang]??o?.es??'',download=(name,data,type='application/json')=>root.LibraryEditor.download(name,typeof data==='string'?data:JSON.stringify(data,null,2),type);
-const records=()=>{if(!store){store=new root.BiblioHistory.HistoryStore();const append=store.append.bind(store);store.append=async result=>{root.BiblioJourney?.store.record(result);return append(result);};}return store;};
+const records=()=>{if(!store){store=new root.BiblioHistory.HistoryStore();const append=store.append.bind(store);store.append=async result=>{let profileSaved=false,profileError=null;try{const p=root.BiblioJourney?.store.current();root.BiblioJourney?.store.record(result);profileSaved=p?.code===result.studentCode;}catch(error){profileError=error;}try{return await append(result);}catch(error){if(!profileSaved)throw profileError||error;store.lastWarning='El intento está en el perfil; no se pudo actualizar el archivo secundario. / Poging staat in het profiel; het tweede archief kon niet worden bijgewerkt.';return {attempt:result,backup:true};}};}return store;};
 const date=v=>new Intl.DateTimeFormat('nl-NL',{dateStyle:'medium',timeStyle:'long',timeZone:'Europe/Amsterdam',hour12:false}).format(new Date(v));
 async function request(path,body,role='student'){
  if(!apiBase)throw Error(tr('No hay servidor configurado.','Er is geen server ingesteld.'));

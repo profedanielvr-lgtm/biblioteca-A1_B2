@@ -1,1 +1,1 @@
-window.BIBLIO_BUILD = {"id":"2026.10.29-tiempos-completos-pdf-progreso","builtAt":"2026-10-29T10:18:25+00:00"};
+window.BIBLIO_BUILD = {"id":"2026.12.08-progress-persistence","builtAt":"2026-12-08T20:49:04+00:00"};
