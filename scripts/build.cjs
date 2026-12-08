@@ -7,7 +7,7 @@ require('./generate-verb-paradigms.cjs');
 const pdfBundle=fs.readFileSync(path.join(root,'node_modules/jspdf/dist/jspdf.umd.min.js'),'utf8');
 write('modules/vendor-jspdf.js','/*! jsPDF 4.2.1 · MIT license · Copyright (c) James Hall, yWorks GmbH; see docs/THIRD-PARTY-LICENSES.md */\n'+pdfBundle);
 const data=JSON.parse(read('content/catalog.json'));
-const version={id:'2026.12.08-progress-download',builtAt:new Date().toISOString().replace(/\.\d{3}Z$/,'+00:00')};
+const version={id:'2026.12.08-class-progress',builtAt:new Date().toISOString().replace(/\.\d{3}Z$/,'+00:00')};
 write('content/version.js','window.BIBLIO_BUILD = '+JSON.stringify(version)+';');
 write('content/catalog.js','window.GRAMMAR = '+JSON.stringify(data).replace(/<\/script/g,'<\\/script')+';');
 const csvCell=x=>/[",\r\n]/.test(String(x))?'"'+String(x).replace(/"/g,'""')+'"':String(x);

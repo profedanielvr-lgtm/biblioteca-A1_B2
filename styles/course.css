@@ -2,3 +2,9 @@
 @media(max-width:700px){.course-hero{grid-template-columns:1fr;padding:22px}.course-ring{display:none}.course-block{padding:18px 14px}.level-road{gap:7px}.level-tile{padding:15px 10px}.level-tile strong{font-size:23px}.block-heading{gap:10px;flex-wrap:wrap}.block-heading>.learning-state{margin-left:53px}.block-exam{align-items:flex-start;flex-direction:column}.block-exam>a{width:100%;text-align:center;box-sizing:border-box}.lesson-path .learning-state{font-size:0;padding:5px}.lesson-path .learning-state>span{font-size:17px}.lesson-path small{display:none}.lesson-completion{padding:20px 16px}.quiz-actions{flex-wrap:wrap}.level-tile .learning-state{font-size:10px;padding:3px}.level-road .level-tile>span{font-size:10px}}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 
 .course-ring{position:relative;border:0;background:conic-gradient(#663366 var(--progress,0%),#e4d8ea 0);padding:15px;box-sizing:border-box}.course-ring::before{content:'';position:absolute;inset:9px;background:white;border-radius:50%}.course-ring>*{position:relative;z-index:1}
+
+.class-progress .group-totals{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:12px 0}
+.class-progress .group-totals div{border:1px solid #e3d5e7;padding:8px 12px;border-radius:8px}
+.class-progress dd{margin:0;color:#663366;font-weight:700;font-size:1.2rem}
+.class-progress code{overflow-wrap:anywhere;user-select:all;display:block;margin:6px 0 14px}
+.class-progress [data-cp-pages] button{margin:4px 0}

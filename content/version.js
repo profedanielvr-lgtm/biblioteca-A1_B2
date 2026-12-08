@@ -1,1 +1,1 @@
-window.BIBLIO_BUILD = {"id":"2026.12.08-progress-download","builtAt":"2026-12-08T21:03:55+00:00"};
+window.BIBLIO_BUILD = {"id":"2026.12.08-class-progress","builtAt":"2026-12-08T21:41:12+00:00"};
