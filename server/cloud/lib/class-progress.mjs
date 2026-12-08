@@ -72,8 +72,8 @@ export function activitySummary(profile, sharedFrom, now = Date.now()) {
 const publicGroup = ({id, label, expiresAt}) => ({id, label, expiresAt: format(expiresAt)});
 export async function classProgressRequest(path, request, env, C) {
   if (!['/progress/available', '/progress/teacher', '/progress/learner'].includes(path)) return null;
-  const {db, setting, auth, limit, body, pinHash, equal, error, json} = C;
-  const enabled = env.BIBLIO_GROUP_PROGRESS_ENABLED === 'true';
+  const {db, setting, auth, limit, body, pinHash, equal, error, json, pilotReady} = C;
+  const enabled = await pilotReady();
   if (path === '/progress/available' && request.method === 'GET') return json(200, {enabled});
   if (!enabled) throw error('El seguimiento con cuentas reales aún no está activado / Voortgang delen met echte accounts is nog niet ingeschakeld', 503);
   if (request.method !== 'POST') throw error('Método no permitido / Methode niet toegestaan', 405);

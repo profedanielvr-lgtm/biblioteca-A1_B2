@@ -34,9 +34,9 @@ test('group progress is off by default, then isolated, prospective, and revocabl
   const env={DB,BUCKET,BIBLIO_SECRET:'fake-class-progress-secret',BIBLIO_FRONTEND_ORIGIN:'https://test-frontend.example',BIBLIO_OWNER_ID:'fake-owner'};
   const now=Date.now, current=now();
   Date.now=()=>current;
-  async function call(path, body, token, identity){
+  async function call(path, body, token, identity, origin=env.BIBLIO_FRONTEND_ORIGIN){
     const r=await handleLibraryRequest(new Request('https://test-backend.example/api'+path,{method:body?'POST':'GET',
-      headers:{Origin:env.BIBLIO_FRONTEND_ORIGIN,...token?{Authorization:'Bearer '+token}:{},'Content-Type':'application/json'},
+      headers:{Origin:origin,...token?{Authorization:'Bearer '+token}:{},'Content-Type':'application/json'},
       ...(body?{body:JSON.stringify(body)}:{})}),env,identity);
     assert.equal(r.headers.get('Cache-Control'),'no-store');
     return {status:r.status,data:await r.json()};
@@ -45,10 +45,21 @@ test('group progress is off by default, then isolated, prospective, and revocabl
   try {
     assert.deepEqual((await call('/progress/available')).data,{enabled:false});
     assert.equal((await call('/progress/teacher',{action:'create'})).status,503);
-    env.BIBLIO_GROUP_PROGRESS_ENABLED='true';
+    const owner={userId:'fake-owner'}, siteOrigin='https://test-backend.example';
+    const oldPassword='synthetic-former-teacher-password', password='synthetic-teacher-password';
+    assert.equal((await call('/teacher/setup',{password:oldPassword},undefined,owner)).status,200);
+    env.BIBLIO_PANEL_CREDENTIAL=sqlite.prepare('SELECT value FROM settings WHERE key=?').get('teacher-password').value;
+    const former=(await call('/teacher/session',{password:oldPassword})).data.token;
+    assert.ok(former);
+    env.BIBLIO_GROUP_PROGRESS_PILOT_APPROVED='true';
+    assert.deepEqual((await call('/progress/available')).data,{enabled:false});
+    assert.equal((await call('/teacher/setup',{password},undefined,owner)).status,403);
+    assert.equal((await call('/teacher/setup',{password},former,{userId:'another-user'},siteOrigin)).status,403);
+    assert.equal((await call('/teacher/setup',{password},undefined,owner,siteOrigin)).status,200);
     assert.deepEqual((await call('/progress/available')).data,{enabled:true});
-    await call('/teacher/setup',{password:'synthetic-teacher-password'},undefined,{userId:'fake-owner'});
-    const t=(await call('/teacher/session',{password:'synthetic-teacher-password'})).data.token;
+    assert.equal((await call('/teacher/session',null,former)).status,401);
+    assert.equal((await call('/teacher/session',{password:oldPassword})).status,401);
+    const t=(await call('/teacher/session',{password})).data.token;
     const a=await learner('809981001'),b=await learner('809981002'),c=await learner('809981003');
     const create={action:'create',days:30,label:'Grupo A',confirmed:true};
     assert.equal((await call('/progress/teacher',create)).status,401);
@@ -63,6 +74,11 @@ test('group progress is off by default, then isolated, prospective, and revocabl
     assert.equal((await call('/progress/learner',{action:'join',invitation:gb.invitation,informed:true},a)).status,409);
     assert.equal((await call('/progress/learner',{action:'status'},a)).data.group.id,ga.group.id);
     assert.equal((await call('/progress/learner',{action:'status'},c)).data.group,null);
+    const reset={studentCode:'809981003',password:'synthetic-new-account-password'};
+    assert.equal((await call('/learner/reset',reset,t)).status,403);
+    assert.equal((await call('/learner/reset',reset,t,owner)).status,403);
+    assert.equal((await call('/learner/reset',reset,undefined,{userId:'another-user'},siteOrigin)).status,403);
+    assert.equal((await call('/learner/reset',{studentCode:'801000444',password:'synthetic-new-account-password'},undefined,owner,siteOrigin)).status,404);
     assert.equal((await call('/progress/teacher',request,t)).data.members[0].synced,false);
     Date.now=()=>current+10;
     for(const [code,token] of [['809981001',a],['809981002',b],['809981003',c]]){
@@ -80,6 +96,10 @@ test('group progress is off by default, then isolated, prospective, and revocabl
     await call('/progress/learner',{action:'leave'},a);
     assert.deepEqual((await call('/progress/teacher',request,t)).data.members,[]);
     assert.equal((await call('/learner/profile',null,a)).data.profile.attempts.length,2);
+    assert.equal((await call('/learner/reset',reset,undefined,owner,siteOrigin)).status,200);
+    assert.equal((await call('/learner/profile',null,c)).status,401);
+    const newLearner=(await call('/learner/session',reset)).data.token;
+    assert.equal((await call('/learner/profile',null,newLearner)).data.profile.attempts.length,2);
     Date.now=()=>current+31*day;
     assert.equal((await call('/progress/teacher',request,t)).status,403); // Teacher session also timed out.
     const renewed=(await call('/teacher/session',{password:'synthetic-teacher-password'})).data.token;
