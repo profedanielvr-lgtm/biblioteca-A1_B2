@@ -1,6 +1,6 @@
 # Conservación del progreso y de las pruebas formativas
 
-Versión: 2026.12.08-progress-persistence.
+Versión inicial: 2026.12.08-progress-persistence. Seguimiento: 2026.12.08-progress-download.
 
 ## Problemas observados y corregidos
 
@@ -31,3 +31,14 @@ Pruebas de recarga inmediata, nuevas instancias y pestañas desactualizadas, his
 Comprobación real en navegador sobre un origen local de prueba: dos respuestas correctas mantienen 2 de 2 y un progreso del bloque del 9 % tras recargar y abrir otra pestaña; Mi historial mantiene dos intentos con un 100 % de aciertos. También se ha finalizado una prueba formativa de diez preguntas con un perfil ficticio y se ha comprobado que reaparece como resultado guardado tras recargar y en otra pestaña. No se modifican datos reales de estudiantes.
 
 Referencia técnica consultada: https://developer.mozilla.org/en-US/docs/Web/API/Window/storage_event
+
+
+## Seguimiento
+
+Al volver a elegir explícitamente un perfil en una pestaña abierta, se recupera ese perfil en la próxima pestaña, aunque otra pestaña haya seleccionado previamente uno distinto. Las pestañas ya abiertas conservan su propio perfil. Las actualizaciones de progreso en segundo plano no cambian la siguiente selección.
+
+Al elegir «Preparar otro intento» se guarda el nuevo borrador de inmediato, incluso antes de responder, y el resultado previo queda en el historial.
+
+La compilación de Node y la de Python vuelven a generar el ZIP a partir del mismo HTML autónomo recién compilado. La prueba de distribución verifica que el HTML del ZIP sea idéntico byte a byte; así la descarga no vuelve a entregar una versión anterior.
+
+Comprobación de seguimiento en Chromium con perfiles ficticios: dos respuestas correctas se conservaron al recargar y abrir otra pestaña; la última elección explícita se usó en una tercera; una prueba A1 quedó guardada con 10/10; un reintento recién iniciado se restauró vacío sin borrar esa nota. Se comprobaron también las 20 opciones del conjugador, la descarga de un PDF válido y la lectura del historial desde la edición autónoma en el mismo origen. Las peticiones externas se bloquearon; no se usó la base de datos real.

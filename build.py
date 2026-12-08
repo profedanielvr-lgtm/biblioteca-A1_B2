@@ -1,10 +1,10 @@
 """Build reproducibly from template, modules and the editable JSON catalogue."""
 from pathlib import Path
-import json,re,csv,io
+import json,re,csv,io,zipfile
 from datetime import datetime,timezone
 P=Path(__file__).resolve().parent
 data=json.loads((P/'content'/'catalog.json').read_text())
-version={'id':'2026.12.08-progress-persistence','builtAt':datetime.now(timezone.utc).isoformat(timespec='seconds')}
+version={'id':'2026.12.08-progress-download','builtAt':datetime.now(timezone.utc).isoformat(timespec='seconds')}
 (P/'content'/'version.js').write_text('window.BIBLIO_BUILD = '+json.dumps(version)+';')
 (P/'content'/'catalog.js').write_text('window.GRAMMAR = '+json.dumps(data,ensure_ascii=False,separators=(',',':')).replace('</script','<\\/script')+';')
 csvfile=io.StringIO();writer=csv.writer(csvfile);writer.writerow(['id','nivel','categoria','tema','PCIC','Kennisbasis'])
@@ -22,5 +22,8 @@ import base64
 logo='data:image/png;base64,'+base64.b64encode((P/'media/logo-sp.png').read_bytes()).decode()
 standalone=standalone.replace('src="media/logo-sp.png"','src="'+logo+'"')
 standalone=re.sub(r'<script src="([^"]+)"></script>',script,standalone)
-(P/'La-Biblioteca.html').write_text(standalone)
+(P/'La-Biblioteca.html').write_text(standalone, encoding='utf-8')
+(P/'downloads').mkdir(exist_ok=True)
+with zipfile.ZipFile(P/'downloads'/'La-Biblioteca.zip','w',compression=zipfile.ZIP_DEFLATED,compresslevel=9) as archive:
+ archive.write(P/'La-Biblioteca.html','La-Biblioteca.html')
 print('Built modular index and self-contained HTML:',len(data['cards']),'cards,',len(standalone),'characters')
